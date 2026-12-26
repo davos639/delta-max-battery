@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoFlow Delta Max 1 + зовнішня 48 В LiFePO4 батарея</title>
+  <meta name="description" content="Статична схема підключення зовнішньої 48 В LiFePO4 батареї до EcoFlow Delta Max 1 через XT60i з автоматичним реле 230 В — без ручних перемикань.">
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f6;
+      --text: #14181f;
+      --muted: #5a6475;
+      --border: #e1e6ee;
+      --accent: #1d6bf3;
+      --accent-soft: #eaf1ff;
+      --green: #14804a;
+      --green-soft: #e8f7ef;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #c81e1e;
+      --red-soft: #fde8e8;
+      --radius: 14px;
+      --shadow: 0 2px 12px rgba(20, 24, 31, 0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1116;
+        --surface: #161b22;
+        --surface-alt: #1f2630;
+        --text: #e6edf3;
+        --muted: #9aa6b8;
+        --border: #2a3342;
+        --accent: #58a6ff;
+        --accent-soft: rgba(88, 166, 255, 0.14);
+        --green: #3fb950;
+        --green-soft: rgba(63, 185, 80, 0.14);
+        --amber: #f0b429;
+        --amber-soft: rgba(240, 180, 41, 0.14);
+        --red: #f87171;
+        --red-soft: rgba(248, 113, 113, 0.14);
+        --shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.2;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      font-size: 16px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      font-size: 19px;
+      margin: 0 0 14px;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 15px;
+      margin: 16px 0 8px;
+    }
+
+    p { margin: 0 0 12px; }
+    p:last-child { margin-bottom: 0; }
+
+    ul, ol {
+      margin: 0 0 12px;
+      padding-left: 20px;
+    }
+    li { margin-bottom: 6px; }
+    li:last-child { margin-bottom: 0; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    a:hover { text-decoration: underline; }
+
+    .callout {
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-top: 14px;
+      font-size: 14.5px;
+    }
+    .callout.warn {
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+    }
+    .callout.info {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+    }
+    .callout.good {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+    }
+
+    /* Diagram */
+    .diagram-wrap {
+      overflow-x: auto;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+
+    .diagram-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 640px;
+      height: auto;
+    }
+
+    /* Mode cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .mode-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 15px;
+      font-size: 14.5px;
+    }
+    .mode-card .mode-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot.on { background: var(--green); }
+    .dot.off { background: var(--amber); }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .price {
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .sub {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .btn-link {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 13px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-link:hover {
+      text-decoration: none;
+      filter: brightness(0.95);
+    }
+
+    .total-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 15px;
+    }
+
+    .checklist li {
+      margin-bottom: 10px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 28px;
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 18px 12px 48px; }
+      section { padding: 16px 14px; }
+      th, td { padding: 9px 8px; font-size: 13.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">EcoFlow Delta Max 1 (1600 / 2000)</span>
+      <h1>Зовнішня 48 В LiFePO4 батарея без ручних перемикань</h1>
+      <p class="lead">Статична схема через сонячний вхід <code>XT60i</code> + автоматичне реле 230 В: батарея сама заряджається, коли є світло, і сама підживлює станцію під час блекауту.</p>
+    </header>
+
+    <!-- 1. WHY XT60i + LiFePO4 -->
+    <section>
+      <h2>1. Чому не порт <code>XT150</code> і чому не NCM-батарея</h2>
+      <p>У <strong>Delta Max 1-го покоління</strong> всередині стоїть батарея <strong>14S NCM</strong> (<code>50.4 В</code> номінал, <code>58.8 В</code> повний заряд, <code>~42–44 В</code> розряд). Сучасні зовнішні батареї на кшталт Deye чи Felicity — це <strong>16S LiFePO4</strong> (<code>51.2 В</code> номінал, <code>56.0–57.6 В</code> повний заряд).</p>
+      <ul>
+        <li><strong>Пряме підключення LiFePO4 у <code>XT150</code> не підходить:</strong> Delta Max 1 заряджається до <code>58.8 В</code>, через що BMS зовнішньої LiFePO4 спрацьовує по перенапрузі, а різні криві розряду (лінійна у NCM vs пласка у LiFePO4) заважають їм нормально ділити навантаження.</li>
+        <li><strong>Купувати зовнішню NCM невигідно:</strong> рідна <a href="https://megawat.com.ua/sistemi-energonezalezhnosti/dodatkovi-batareyi/uk-ua-dodatkova-batareya-ecoflow-delta-max-extra-battery" target="_blank" rel="noopener">EcoFlow DELTA Max Extra Battery (2.02 кВт·год)</a> коштує <strong>40 999 грн</strong> (~20 340 грн/кВт·год), а готові сторонні <code>14S NMC</code> (<a href="https://www.makeskyblue.com.ua/ukr/katalog/Li-NMC-48v-3500" target="_blank" rel="noopener">MakeSkyBlue 3.5 кВт·год за 27 625 грн</a>) — ~7 890 грн/кВт·год при меншому ресурсі й нижчій пожежній безпеці в квартирі.</li>
+        <li><strong>Натомість 48 В LiFePO4 на 5.12 кВт·год</strong> коштує <strong>~6 600 грн/кВт·год</strong> новою (або ~5 500 грн/кВт·год б/у), має ресурс 6000+ циклів, безпечна для квартири й потім без переробок переноситься на будь-який 48 В інвертор.</li>
+      </ul>
+    </section>
+
+    <!-- 2. HOW IT WORKS + SCHEMATIC -->
+    <section>
+      <h2>2. Схема підключення (повна автоматика)</h2>
+      <p>Сонячний вхід <code>XT60</code> у Delta Max 1 приймає <strong>11–100 В, 10–13 А (до 800 Вт)</strong>. Через нього станції байдужа хімія зовнішньої батареї — вона просто стабільно забирає <strong>~500–650 Вт</strong> від 51.2 В LiFePO4.</p>
+      <p>Щоб не перемикати дроти руками і не ганяти струм «по колу», коли є світло, у плюсову лінію до <code>XT60i</code> ставиться одне силове реле з котушкою 230 В та нормально замкнутим контактом (<code>NC</code>).</p>
+
+      <div class="diagram-wrap" aria-label="Схема підключення зовнішньої батареї до EcoFlow Delta Max 1">
+        <svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif">
+          <defs>
+            <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+            </marker>
+            <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+            </marker>
+            <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+            </marker>
+            <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+            </marker>
+          </defs>
+
+          <!-- GRID 230V -->
+          <rect x="16" y="18" width="142" height="58" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="87" y="43" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">Мережа 230 В</text>
+          <text x="87" y="62" text-anchor="middle" font-size="11.5" fill="#92400e">Розетка / щиток</text>
+
+          <!-- AC CHARGER -->
+          <rect x="16" y="122" width="170" height="66" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+          <text x="101" y="148" text-anchor="middle" font-size="13.5" font-weight="700" fill="#14181f">Зарядка LiFePO4</text>
+          <text x="101" y="166" text-anchor="middle" font-size="11.5" fill="#5a6475">58.4 В (15–30 А)</text>
+          <text x="101" y="181" text-anchor="middle" font-size="10.5" fill="#5a6475">через запобіжник</text>
+
+          <!-- BATTERY -->
+          <rect x="16" y="232" width="215" height="80" rx="10" fill="#e8f7ef" stroke="#14804a" stroke-width="2.2"/>
+          <text x="123" y="258" text-anchor="middle" font-size="14" font-weight="700" fill="#0f5132">Батарея 51.2 В LiFePO4</text>
+          <text x="123" y="277" text-anchor="middle" font-size="12" fill="#14804a">Deye SE-F5 Pro-C (5.12 кВт·год)</text>
+          <text x="123" y="296" text-anchor="middle" font-size="11" fill="#14804a">16S · BMS 100 А · дисплей</text>
+
+          <!-- RELAY COIL -->
+          <rect x="336" y="102" width="166" height="58" rx="10" fill="#eaf1ff" stroke="#2563eb" stroke-width="2"/>
+          <text x="419" y="126" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">Котушка реле 230 В</text>
+          <text x="419" y="145" text-anchor="middle" font-size="11" fill="#1e40af">RPF2BP7 / Finder 66.82</text>
+
+          <!-- DC BREAKER -->
+          <rect x="268" y="218" width="108" height="48" rx="8" fill="#fde8e8" stroke="#dc2626" stroke-width="1.8"/>
+          <text x="322" y="239" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991b1b">DC-автомат</text>
+          <text x="322" y="256" text-anchor="middle" font-size="11" fill="#991b1b">20 А 2P (DC)</text>
+
+          <!-- RELAY NC CONTACT -->
+          <rect x="412" y="218" width="144" height="48" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+          <text x="484" y="239" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14181f">Контакт реле NC</text>
+          <text x="484" y="256" text-anchor="middle" font-size="10.5" fill="#5a6475">замкнутий без 230 В</text>
+
+          <!-- DELTA MAX 1 -->
+          <rect x="606" y="18" width="198" height="294" rx="12" fill="#ffffff" stroke="#14181f" stroke-width="2.2"/>
+          <text x="705" y="46" text-anchor="middle" font-size="15" font-weight="700" fill="#14181f">EcoFlow Delta Max 1</text>
+          <text x="705" y="65" text-anchor="middle" font-size="11.5" fill="#5a6475">2 кВт·год (NCM) · 2 000 Вт AC</text>
+
+          <!-- Delta AC IN box -->
+          <rect x="624" y="84" width="162" height="42" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+          <text x="705" y="103" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Вхід AC (230 В)</text>
+          <text x="705" y="118" text-anchor="middle" font-size="10.5" fill="#92400e">Зарядка + байпас</text>
+
+          <!-- Delta AC OUT box -->
+          <rect x="624" y="142" width="162" height="46" rx="7" fill="#e8f7ef" stroke="#14804a" stroke-width="1.5"/>
+          <text x="705" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#0f5132">Вихід 230 В → Квартира</text>
+          <text x="705" y="179" text-anchor="middle" font-size="10.5" fill="#14804a">до 2 000 Вт (холод., котел, ПК)</text>
+
+          <!-- Delta XT60i box -->
+          <rect x="624" y="218" width="162" height="74" rx="7" fill="#fde8e8" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="705" y="241" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991b1b">Сонячний вхід XT60i</text>
+          <text x="705" y="259" text-anchor="middle" font-size="11" fill="#991b1b">11–100 В · 10–13 А</text>
+          <text x="705" y="277" text-anchor="middle" font-size="11" font-weight="600" fill="#991b1b">~500–650 Вт (пін на «−»)</text>
+
+          <!-- WIRES: 230V AC -->
+          <!-- Grid to Charger -->
+          <path d="M 87 76 L 87 120" stroke="#d97706" stroke-width="2.4" fill="none" marker-end="url(#arr-amber)"/>
+          <!-- Grid to Delta AC IN -->
+          <path d="M 158 47 L 580 47 L 580 105 L 622 105" stroke="#d97706" stroke-width="2.4" fill="none" marker-end="url(#arr-amber)"/>
+          <text x="370" y="40" text-anchor="middle" font-size="11" font-weight="600" fill="#b45309">230 В AC напряму в EcoFlow</text>
+          <!-- Grid tap to Relay Coil -->
+          <path d="M 419 47 L 419 100" stroke="#d97706" stroke-width="2.2" fill="none" marker-end="url(#arr-amber)"/>
+          <circle cx="419" cy="47" r="4" fill="#d97706"/>
+
+          <!-- Charger to Battery -->
+          <path d="M 101 188 L 101 230" stroke="#14804a" stroke-width="2.6" fill="none" marker-end="url(#arr-red)"/>
+          <text x="164" y="213" text-anchor="middle" font-size="11" font-weight="600" fill="#14804a">+ / − заряд 58.4 В</text>
+
+          <!-- Relay coil mechanical control (dashed) -->
+          <path d="M 484 160 L 484 216" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#arr-blue)"/>
+          <text x="538" y="191" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2563eb">Керування</text>
+
+          <!-- DC +51.2V line: Battery -> Breaker -> Relay NC -> XT60i -->
+          <path d="M 231 242 L 266 242" stroke="#dc2626" stroke-width="2.8" fill="none" marker-end="url(#arr-red)"/>
+          <path d="M 376 242 L 410 242" stroke="#dc2626" stroke-width="2.8" fill="none" marker-end="url(#arr-red)"/>
+          <path d="M 556 242 L 622 242" stroke="#dc2626" stroke-width="2.8" fill="none" marker-end="url(#arr-red)"/>
+          <text x="588" y="234" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">+51.2 В</text>
+
+          <!-- DC - line: Battery -> XT60i -->
+          <path d="M 231 294 L 322 294 L 322 268" stroke="#64748b" stroke-width="2.4" fill="none"/>
+          <path d="M 322 266 L 322 284 L 622 284" stroke="#64748b" stroke-width="2.6" fill="none" marker-end="url(#arr-dark)"/>
+          <text x="484" y="300" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">− (мінус) через 2-й полюс DC-автомата</text>
+        </svg>
+      </div>
+
+      <div class="grid-2">
+        <div class="mode-card">
+          <div class="mode-title"><span class="dot on"></span> Коли світло Є (230 В)</div>
+          <ul>
+            <li>Котушка реле спрацьовує → контакт <code>NC</code> <strong>розімкнутий</strong>, лінія <code>XT60i</code> відключена.</li>
+            <li>Delta Max 1 заряджається від своєї розетки й живить квартиру в байпасі.</li>
+            <li>Зовнішня Deye заряджається своєю зарядкою на повній швидкості — без подвійного перетворення.</li>
+          </ul>
+        </div>
+        <div class="mode-card">
+          <div class="mode-title"><span class="dot off"></span> Коли світло ЗНИКЛО</div>
+          <ul>
+            <li>Зарядка зовнішньої батареї вимикається сама.</li>
+            <li>Котушка реле відпускає → контакт <code>NC</code> <strong>автоматично замикається</strong>.</li>
+            <li>Deye безперервно підливає <strong>~500–650 Вт</strong> у Delta Max 1. При фоні квартири до 400–500 Вт станція тримається біля 100%, поки не сяде Deye; короткі піки (чайник / мікрохвильовка) бере на себе сама Delta Max.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SHOPPING LIST -->
+    <section>
+      <h2>3. Що потрібно купити (актуальні приклади в наявності)</h2>
+      <p class="sub" style="margin-bottom: 10px;">Усі посилання перевірені в наявності станом на 27.12.2026.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Компонент</th>
+              <th>Модель і посилання</th>
+              <th>Ціна</th>
+              <th>Коментар</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Батарея 51.2 В LiFePO4</strong><span class="sub">5.12 кВт·год, 16S</span></td>
+              <td>
+                <a href="https://solar-tech.com.ua/ua/storage-batteries/akumulyator-deye-se-f5-pro-c--51-2v-5-12kwh.html" target="_blank" rel="noopener">Deye SE-F5 Pro-C 51.2V 100Ah</a>
+                <span class="sub">Альтернатива: <a href="https://touch.com.ua/ua/item/akkumulyator-deye-lifepo4-48v-51-2v-100ah-5120wh-se-f5-pro-s/" target="_blank" rel="noopener">Touch (34 989 грн)</a></span>
+              </td>
+              <td class="price">33 900 грн</td>
+              <td>Заводська LiFePO4 з дисплеєм і BMS 100 А. Потім легко стає під будь-який 48 В інвертор.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Кабель / перехідник <code>XT60i</code></strong><span class="sub">Середній пін на «−»</span></td>
+              <td>
+                <a href="https://prom.ua/ua/p2281156253-perehodnik-xt60i-ecoflow.html" target="_blank" rel="noopener">Перехідник XT60i (Prom)</a>
+                <span class="sub">+ кабель <code>10 AWG</code> під клеми або <a href="https://solar-store.in.ua/ua/p2779533992-kabel-udlennitel-xt60i.html" target="_blank" rel="noopener">XT60F–XT60M (750 грн)</a></span>
+              </td>
+              <td class="price">280–1 030 грн</td>
+              <td>Саме <strong><code>XT60i</code></strong> (3-й пін на мінус), інакше EcoFlow поріже струм до 8 А (~400 Вт) замість 10–13 А (~500–650 Вт).</td>
+            </tr>
+            <tr>
+              <td><strong>3. DC-автомат 20 А 2P</strong><span class="sub">Постійний струм</span></td>
+              <td>
+                <a href="https://rozetka.com.ua/ua/484002914/p484002914/" target="_blank" rel="noopener">TOMZN 20A 2P DC 1000V (Rozetka)</a>
+              </td>
+              <td class="price">349 грн</td>
+              <td>Захист від КЗ + зручний ручний вимикач лінії <code>XT60i</code>. Брати саме <strong>DC</strong>-автомат, не звичайний AC.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Силове реле 230 В</strong><span class="sub">2CO (NO+NC), 30 А</span></td>
+              <td>
+                <a href="https://techinprom.com.ua/ru/elektromekh.-rele-2co-230-v-30a/" target="_blank" rel="noopener">Schneider Harmony RPF2BP7</a>
+                <span class="sub">Альтернатива: <a href="https://masterkluch.com.ua/ua/p252273378-rele-finder-668282300000.html" target="_blank" rel="noopener">Finder 66.82 (929 грн)</a></span>
+              </td>
+              <td class="price">642–929 грн</td>
+              <td>Автоматично розмикає <code>XT60i</code> при 230 В і замикає при блекауті.</td>
+            </tr>
+            <tr>
+              <td><strong>5. Зарядка 48 В LiFePO4</strong><span class="sub">57.6–58.4 В (16S)</span></td>
+              <td>
+                <strong>Швидка (50 А, є зараз):</strong><br>
+                <a href="https://prom.ua/ua/p2763416675-blok-pitaniya-huawei.html" target="_blank" rel="noopener">Huawei R4850G5 53.5V 3000W</a><br>
+                <span class="sub">Регульована: <a href="https://prom.ua/ua/p2447903105-60v-50a-dlya.html" target="_blank" rel="noopener">0–60V / 0–50A (16 500–18 000 грн)</a></span>
+                <span class="sub"><strong>Бюджетна:</strong> <code>58.4 В 15–20 А</code> (LogicPower / WATE / LiitoKala) — з'являються хвилями по ~4 000–5 500 грн</span>
+              </td>
+              <td class="price">~4 500 грн<span class="sub">(або 14 200 грн за 3 кВт)</span></td>
+              <td>На 20 А (~1.1 кВт) зарядка Deye з 10% до 90% триває ~4 год; на 50 А (~2.7 кВт) — ~1.5 год.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="total-box">
+        <div><strong>Орієнтовний бюджет комплекту</strong> (з бюджетною зарядкою 15–20 А):</div>
+        <div class="price" style="font-size: 18px;">~40 000–41 500 грн</div>
+      </div>
+
+      <div class="callout info">
+        <strong>Коли краще одразу інвертор замість дорогої зарядки:</strong> якщо брати швидку зарядку за 14–16 тис. грн, бюджет підійде до ~50 тис. грн. У такому разі раціональніше продати Delta Max 1 і взяти тихий 48 В інвертор класу <a href="https://intersolar.ua/uk/invertoryi/gibridnyie-invertoryi/invertor-victron-energy-multiplus-ii-48-5000-70-50-5000va-4000vt.html" target="_blank" rel="noopener">Victron MultiPlus-II 48/5000 (31 681 грн)</a> або <a href="https://tkd-ukraine.com.ua/en/felicity-ess/gibrydnyj-invertor-t-rex-5klp1g01/" target="_blank" rel="noopener">Felicity T-REX 5 кВт (34 599 грн)</a> — вони вже мають вбудовану зарядку на 70–100 А (повний заряд за 1–1.5 год), вихід 4–5 кВт і автоматичний байпас.
+      </div>
+    </section>
+
+    <!-- 4. PRACTICAL TIPS -->
+    <section>
+      <h2>4. Практичні дрібниці та безпека при монтажі</h2>
+      <ol class="checklist">
+        <li><strong>Використовуйте обидва контакти реле <code>2CO</code>:</strong> оскільки розривається постійний струм <code>~52 В / 10–13 А</code>, плюсовий провід <code>XT60i</code> бажано пустити через <strong>обидва <code>NC</code>-контакти послідовно</strong> — це вдвічі краще гасить дугу DC і подовжує ресурс контактів.</li>
+        <li><strong>Перевірте зворотний струм зарядного пристрою:</strong> підключіть зарядку до батареї, але витягніть із розетки 230 В і один раз поміряйте струм мультиметром. Якщо 0–20 мА — усе ок. Якщо тягне більше — пустіть плюс зарядки через нормально відкритий контакт (<code>NO</code>) реле 230 В, щоб зарядка теж відсікалась під час блекауту.</li>
+        <li><strong>Полярність перед першим пуском:</strong> перш ніж встромляти <code>XT60i</code> у Delta Max 1, заміряйте напругу на штекері мультиметром у режимі <code>DC V</code> — має бути <code>+51…54 В</code> без знака мінус.</li>
+        <li><strong>Автомати й підключення:</strong> спочатку підключайте всі клеми при вимкненій батареї та опущеному DC-автоматі, потім вмикайте батарею, і вже останнім піднімайте DC-автомат 20 А.</li>
+        <li><strong>Окремий бонус:</strong> не обов'язково виставляти зарядку на <code>58.4 В</code> — якщо є регулювання (або блок Huawei на <code>53.5–55.2 В</code>), зарядка до ~55–56 В дає ~90–95% ємності й помітно береже комірки LiFePO4.</li>
+      </ol>
+
+      <div class="callout warn">
+        <strong>Важливо:</strong> якщо ставитимете реле в невеликий пластиковий бокс на DIN-рейку разом із DC-автоматом, обов'язково рознесіть 230 В (котушка реле) і 51.2 В DC так, щоб дроти не перетиналися, і використовуйте наконечники НШВІ / М8–М10 під обжим.
+      </div>
+    </section>
+
+    <footer>
+      Підготовлено як довідка для підключення зовнішньої 48 В LiFePO4 до EcoFlow Delta Max 1 · 27.12.2026
+    </footer>
+  </div>
+</body>
+</html>
